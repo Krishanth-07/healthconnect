@@ -11,14 +11,15 @@ import {
 	getDoc
 } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
+import { useNavigate } from 'react-router-dom';
 
 export default function DonorBoard() {
 	const [currentUser, setCurrentUser] = useState(null);
 	const [loading, setLoading] = useState(true);
 	const [submitting, setSubmitting] = useState(false);
 	const [error, setError] = useState('');
-	const [profile, setProfile] = useState(null);
 	const [donors, setDonors] = useState([]);
+	const navigate = useNavigate();
 
 	// Form state (prefilled from profile where possible)
 	const [formData, setFormData] = useState({
@@ -72,55 +73,104 @@ export default function DonorBoard() {
 	});
 
 	useEffect(() => {
-		// Auth and profile load
+		// Auth check and profile validation
 		const unsub = onAuthStateChanged(auth, async (user) => {
 			setCurrentUser(user);
+			
 			if (user) {
+				// Check if user has profile - mandatory
 				try {
+					// Check if we're online before trying to fetch
+					if (typeof navigator !== 'undefined' && !navigator.onLine) {
+						console.warn('Offline - cannot check profile. Allowing access.');
+						setLoading(false);
+						return;
+					}
+					
+					if (!db) {
+						console.warn('Firestore not available');
+						setLoading(false);
+						return;
+					}
+					
 					const userRef = doc(db, 'users', user.uid);
 					const snap = await getDoc(userRef);
-					if (snap.exists()) {
-						const p = snap.data();
-						setProfile(p);
-						setFormData((prev) => ({
-							...prev,
-							username: p.username || prev.username,
-							age: p.age ? String(p.age) : prev.age,
-							gender: p.gender || prev.gender,
-							address: p.address || prev.address,
-							bloodGroup: p.bloodGroup || prev.bloodGroup,
-							height: p.height ? String(p.height) : prev.height,
-							weight: p.weight ? String(p.weight) : prev.weight,
-							allergy: p.allergy || prev.allergy,
-							allergyDetails: p.allergyDetails || prev.allergyDetails,
-							medicalHistory: p.medicalHistory || prev.medicalHistory,
-							addictions: p.addictions || prev.addictions,
-							presentIllness: p.presentIllness || prev.presentIllness,
-							presentIllnessOthers: p.presentIllnessOthers || prev.presentIllnessOthers,
-							medications: p.medications || prev.medications,
-							dietaryPreference: p.dietaryPreference || prev.dietaryPreference,
-							bloodDonationHistory: p.bloodDonationHistory || prev.bloodDonationHistory,
-							hormonalImbalance: p.hormonalImbalance || prev.hormonalImbalance,
-							pregnancyOrLactating:
-								p.gender === 'female' ? (p.pregnancyLactating ? 'yes' : (prev.pregnancyOrLactating || '')) : 'na'
-						}));
+					
+					if (!snap.exists()) {
+						// User doesn't have profile - redirect to profile page
+						navigate('/profile', { replace: true });
+						return;
 					}
+					
+					// Profile exists - load and pre-fill form
+					const p = snap.data();
+					setFormData((prev) => ({
+						...prev,
+						username: p.username || prev.username,
+						age: p.age ? String(p.age) : prev.age,
+						gender: p.gender || prev.gender,
+						address: p.address || prev.address,
+						bloodGroup: p.bloodGroup || prev.bloodGroup,
+						height: p.height ? String(p.height) : prev.height,
+						weight: p.weight ? String(p.weight) : prev.weight,
+						allergy: p.allergy || prev.allergy,
+						allergyDetails: p.allergyDetails || prev.allergyDetails,
+						medicalHistory: p.medicalHistory || prev.medicalHistory,
+						addictions: p.addictions || prev.addictions,
+						presentIllness: p.presentIllness || prev.presentIllness,
+						presentIllnessOthers: p.presentIllnessOthers || prev.presentIllnessOthers,
+						medications: p.medications || prev.medications,
+						dietaryPreference: p.dietaryPreference || prev.dietaryPreference,
+						bloodDonationHistory: p.bloodDonationHistory || prev.bloodDonationHistory,
+						hormonalImbalance: p.hormonalImbalance || prev.hormonalImbalance,
+						pregnancyOrLactating:
+							p.gender === 'female' ? (p.pregnancyLactating ? 'yes' : (prev.pregnancyOrLactating || '')) : 'na'
+					}));
 				} catch (e) {
-					console.error(e);
-					setError('Failed to load profile');
+					console.error('Profile check error:', e);
+					// If offline or error, check error message
+					if (e?.code === 'permission-denied') {
+						console.error('Firestore permission denied. Please check your Firestore security rules.');
+						console.error('The "users" collection requires read permissions for authenticated users.');
+						// Still allow access but don't redirect
+					} else if (e?.message?.includes('offline') || e?.code === 'unavailable') {
+						console.warn('Network error - allowing access but profile check failed');
+						// Allow access but don't pre-fill
+					} else {
+						// For other errors, still allow access
+						console.warn('Profile check failed, allowing access');
+					}
 				}
 			}
+			
 			setLoading(false);
 		});
+		
 		return () => unsub();
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	useEffect(() => {
-		// Real-time donors list
+		// Real-time donors list - only if db is available
+		if (!db) {
+			console.warn('Firestore not available - donors list disabled');
+			return;
+		}
+		
 		const qy = query(collection(db, 'donors'), orderBy('createdAt', 'desc'));
 		const unsub = onSnapshot(qy, (snap) => {
 			const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 			setDonors(rows);
+		}, (error) => {
+			// Handle different error types
+			if (error?.code === 'permission-denied') {
+				console.error('Firestore permission denied. Please check your Firestore security rules.');
+				console.error('The "donors" collection requires read permissions for authenticated users.');
+			} else if (error?.code === 'unavailable' || error?.message?.includes('offline')) {
+				console.warn('Firestore temporarily unavailable - will retry automatically');
+			} else {
+				console.error('Error loading donors:', error);
+			}
 		});
 		return () => unsub();
 	}, []);
@@ -206,7 +256,12 @@ export default function DonorBoard() {
 			alert('Donor information submitted successfully');
 		} catch (err) {
 			console.error(err);
-			const msg = (err?.message || '').toLowerCase().includes('offline') ? 'Network error: client appears offline. Please retry.' : 'Failed to submit donor info';
+			let msg = 'Failed to submit donor info';
+			if (err?.code === 'permission-denied') {
+				msg = 'Permission denied. Please check your Firestore security rules. The "donors" collection requires write permissions for authenticated users.';
+			} else if ((err?.message || '').toLowerCase().includes('offline')) {
+				msg = 'Network error: client appears offline. Please retry.';
+			}
 			setError(msg);
 		} finally {
 			setSubmitting(false);
@@ -215,7 +270,7 @@ export default function DonorBoard() {
 
 	if (loading) {
 		return (
-			<div className="p-6"><div className="text-slate-600">Loading...</div></div>
+			<div className="p-6"><div className="text-slate-600">Checking authentication...</div></div>
 		);
 	}
 

@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { initializeFirestore } from 'firebase/firestore';
+import { initializeFirestore, getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
   apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
@@ -24,9 +24,47 @@ if (!firebaseConfig.apiKey || !firebaseConfig.authDomain || !firebaseConfig.proj
   console.error('- REACT_APP_FIREBASE_APP_ID');
 }
 
-const app = initializeApp(firebaseConfig);
+let app;
+let db;
+let auth;
 
-// Use long-polling to better handle restrictive networks (avoids 'client is offline')
-export const db = initializeFirestore(app, { experimentalForceLongPolling: true });
-export const auth = getAuth(app);
+try {
+  // Check if required config is present before initializing
+  if (firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId) {
+    app = initializeApp(firebaseConfig);
+
+    // Initialize Firestore - use standard initialization
+    // If experimental long-polling causes issues, fall back to standard getFirestore
+    try {
+      // Try standard initialization first (better compatibility)
+      db = getFirestore(app);
+    } catch (dbError) {
+      console.error('Firestore initialization error:', dbError);
+      // If standard fails, try with long-polling as fallback
+      try {
+        db = initializeFirestore(app, {
+          experimentalForceLongPolling: true,
+        });
+      } catch (fallbackError) {
+        console.error('Firestore long-polling initialization also failed:', fallbackError);
+        db = null;
+      }
+    }
+    
+    auth = getAuth(app);
+  } else {
+    console.warn('Firebase config incomplete - Firebase features will be disabled');
+    app = null;
+    db = null;
+    auth = null;
+  }
+} catch (error) {
+  console.error('Firebase initialization error:', error);
+  // Create fallback objects to prevent app crash
+  app = null;
+  db = null;
+  auth = null;
+}
+
+export { db, auth };
 

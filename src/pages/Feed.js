@@ -19,32 +19,54 @@ export default function Feed() {
 			
 			// If user is logged in, check if they have a profile
 			if (user) {
-				const userProfileRef = doc(db, 'users', user.uid);
-				const userProfileSnap = await getDoc(userProfileRef);
-				if (!userProfileSnap.exists()) {
-					// User doesn't have profile, redirect to profile form
-					navigate('/profile');
+				try {
+					const userProfileRef = doc(db, 'users', user.uid);
+					const userProfileSnap = await getDoc(userProfileRef);
+					if (!userProfileSnap.exists()) {
+						// User doesn't have profile, redirect to profile form
+						navigate('/profile');
+					}
+				} catch (e) {
+					// If offline or blocked, skip redirect to avoid breaking feed
+					console.warn('Profile check skipped:', e?.message || e);
 				}
 			}
 		});
 
 		// Listen for posts in real-time
-		const postsRef = collection(db, 'posts');
-		const q = query(postsRef, orderBy('timestamp', 'desc'));
+		if (db) {
+			const postsRef = collection(db, 'posts');
+			const q = query(postsRef, orderBy('timestamp', 'desc'));
+			
+			const unsubscribePosts = onSnapshot(q, (snapshot) => {
+				const postsData = snapshot.docs.map(doc => ({
+					id: doc.id,
+					...doc.data()
+				}));
+				setPosts(postsData);
+			}, (error) => {
+				// Handle different error types
+				if (error?.code === 'permission-denied') {
+					console.error('Firestore permission denied. Please check your Firestore security rules.');
+					console.error('The "posts" collection requires read permissions for authenticated users.');
+				} else if (error?.code === 'unavailable' || error?.message?.includes('offline')) {
+					console.warn('Firestore temporarily unavailable - will retry automatically');
+				} else {
+					console.error('Error loading posts:', error);
+				}
+			});
+			
+			return () => {
+				unsubscribeAuth();
+				unsubscribePosts();
+			};
+		}
 		
-		const unsubscribePosts = onSnapshot(q, (snapshot) => {
-			const postsData = snapshot.docs.map(doc => ({
-				id: doc.id,
-				...doc.data()
-			}));
-			setPosts(postsData);
-		});
-
 		return () => {
 			unsubscribeAuth();
-			unsubscribePosts();
 		};
-	}, []);
+
+	}, [navigate]);
 
 	const handleSubmit = async (e) => {
 		e.preventDefault();

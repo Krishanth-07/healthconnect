@@ -123,10 +123,10 @@ export default function UserProfile() {
 			isMounted = false;
 			unsubscribe();
 		};
-	}, []);
+	}, [navigate]);
 
 	const handleChange = (e) => {
-		const { name, value, type, checked } = e.target;
+		const { name, value, checked } = e.target;
 		
 		if (name.startsWith('medicalHistory.')) {
 			const field = name.split('.')[1];

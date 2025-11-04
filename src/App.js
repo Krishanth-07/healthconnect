@@ -1,4 +1,3 @@
-import logo from './logo.svg';
 import './App.css';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
@@ -13,35 +12,73 @@ import { auth } from './firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 
 function App() {
-  const [currentUser, setCurrentUser] = useState(undefined); // undefined = loading, null = guest
+  const [currentUser, setCurrentUser] = useState(null);
+  const [loadingAuth, setLoadingAuth] = useState(true);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (user) => setCurrentUser(user));
-    return () => unsub();
+    // If Firebase auth is not initialized, skip auth check
+    if (!auth) {
+      console.warn('Firebase auth not initialized - proceeding without auth');
+      setLoadingAuth(false);
+      return;
+    }
+
+    let timeoutId;
+    
+    try {
+      const unsubscribe = onAuthStateChanged(auth, (user) => {
+        try {
+          setCurrentUser(user);
+          setLoadingAuth(false);
+          if (timeoutId) clearTimeout(timeoutId);
+        } catch (error) {
+          console.error('Error updating auth state:', error);
+          setLoadingAuth(false);
+          if (timeoutId) clearTimeout(timeoutId);
+        }
+      });
+
+      // Fallback timeout in case auth never resolves
+      timeoutId = setTimeout(() => {
+        console.warn('Auth state check timeout - proceeding anyway');
+        setLoadingAuth(false);
+      }, 3000);
+
+      return () => {
+        unsubscribe();
+        if (timeoutId) clearTimeout(timeoutId);
+      };
+    } catch (error) {
+      console.error('Error setting up auth listener:', error);
+      setLoadingAuth(false);
+      return () => {
+        if (timeoutId) clearTimeout(timeoutId);
+      };
+    }
   }, []);
+
+  if (loadingAuth) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="text-slate-600">Loading application...</div>
+      </div>
+    );
+  }
 
   return (
     <BrowserRouter>
       <div className="min-h-screen bg-slate-50">
-        <Navbar />
+        {currentUser && <Navbar />}
         <main className="max-w-6xl mx-auto px-4 py-6">
-          {currentUser === undefined ? (
-            <div className="text-slate-600">Loading...</div>
-          ) : currentUser ? (
-            <Routes>
-              <Route path="/" element={<Feed />} />
-              <Route path="/donors" element={<DonorBoard />} />
-              <Route path="/chatbot" element={<Chatbot />} />
-              <Route path="/map" element={<MapView />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/profile" element={<UserProfile />} />
-            </Routes>
-          ) : (
-            <Routes>
-              <Route path="/" element={<Auth />} />
-              <Route path="*" element={<Auth />} />
-            </Routes>
-          )}
+          <Routes>
+            <Route path="/" element={currentUser ? <Feed /> : <Auth />} />
+            <Route path="/donors" element={currentUser ? <DonorBoard /> : <Auth />} />
+            <Route path="/chatbot" element={currentUser ? <Chatbot /> : <Auth />} />
+            <Route path="/map" element={currentUser ? <MapView /> : <Auth />} />
+            <Route path="/profile" element={currentUser ? <UserProfile /> : <Auth />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="*" element={currentUser ? <Feed /> : <Auth />} />
+          </Routes>
         </main>
       </div>
     </BrowserRouter>
