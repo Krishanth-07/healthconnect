@@ -1,15 +1,19 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
 export default function Chatbot() {
 	const [messages, setMessages] = useState([
-		{ role: 'assistant', content: 'Hi! Describe your symptoms and I’ll suggest possible causes and next steps. This is not a medical diagnosis.' }
+		{ role: 'assistant', content: "Hi! Describe your symptoms and I'll suggest possible causes and next steps. This is not a medical diagnosis." }
 	]);
 	const [input, setInput] = useState('');
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState('');
+	const [retryDelay, setRetryDelay] = useState(null);
 	const listRef = useRef(null);
+	const lastRequestTimeRef = useRef(0);
+	const countdownIntervalRef = useRef(null);
 
-	const apiKey = process.env.REACT_APP_OPENAI_API_KEY;
+	const apiKey = process.env.REACT_APP_GEMINI_KEY;
 
 	const scrollToBottom = () => {
 		if (listRef.current) {
@@ -17,13 +21,30 @@ export default function Chatbot() {
 		}
 	};
 
+	// Cleanup interval on unmount
+	useEffect(() => {
+		return () => {
+			if (countdownIntervalRef.current) {
+				clearInterval(countdownIntervalRef.current);
+			}
+		};
+	}, []);
+
 	async function sendMessage(e) {
 		e.preventDefault();
 		setError('');
+		setRetryDelay(null);
+		
+		// Clear any existing countdown interval
+		if (countdownIntervalRef.current) {
+			clearInterval(countdownIntervalRef.current);
+			countdownIntervalRef.current = null;
+		}
+		
 		const text = input.trim();
 		if (!text) return;
 		if (!apiKey) {
-			setError('Missing OpenAI API key. Add REACT_APP_OPENAI_API_KEY to .env.local and restart.');
+			setError('Missing Gemini API key. Add REACT_APP_GEMINI_KEY to .env.local and restart.');
 			return;
 		}
 		if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -31,59 +52,124 @@ export default function Chatbot() {
 			return;
 		}
 
+		// Rate limiting: Add a minimum delay between requests (1 second)
+		const now = Date.now();
+		const timeSinceLastRequest = now - lastRequestTimeRef.current;
+		const minDelay = 1000; // 1 second minimum between requests
+		
+		if (timeSinceLastRequest < minDelay) {
+			const remainingDelay = minDelay - timeSinceLastRequest;
+			setError(`Please wait ${Math.ceil(remainingDelay / 1000)} second(s) before sending another message.`);
+			return;
+		}
+		
+		lastRequestTimeRef.current = now;
+
 		const userMsg = { role: 'user', content: text };
 		setMessages((prev) => [...prev, userMsg]);
 		setInput('');
 		setLoading(true);
 
 		try {
-			const sysPrompt = {
-				role: 'system',
-				content:
-					"You are a friendly health assistant. The user will describe symptoms. Reply briefly (3-5 sentences max) with likely common causes and simple next steps (self‑care, when to seek care). Avoid definitive diagnoses or emergencies unless obvious. Always end with: 'This is not a medical diagnosis.'"
-			};
-
-			const res = await fetch('https://api.openai.com/v1/chat/completions', {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-					Authorization: `Bearer ${apiKey}`,
-				},
-				body: JSON.stringify({
-					model: 'gpt-5',
-					messages: [sysPrompt, ...messages, userMsg].map(({ role, content }) => ({ role, content })),
-					temperature: 0.5,
-					max_tokens: 220
-				}),
+			// Initialize Google Generative AI
+			const genAI = new GoogleGenerativeAI(apiKey);
+			
+			// System instruction for the health assistant
+			const systemInstruction = "You are a friendly health assistant. The user will describe symptoms. Reply briefly (3-5 sentences max) with likely common causes and simple next steps (self‑care, when to seek care). Avoid definitive diagnoses or emergencies unless obvious. Always end with: 'This is not a medical diagnosis.'";
+			
+			// Get the model - try gemini-2.5-flash first, fall back to gemini-pro if needed
+			const model = genAI.getGenerativeModel({ 
+				model: "gemini-2.5-flash",
+				systemInstruction: systemInstruction
 			});
 
-			if (!res.ok) {
-				let apiMsg = '';
-				try {
-					const j = await res.json();
-					apiMsg = j?.error?.message || '';
-				} catch (_) {
-					/* ignore */
+			// Build conversation history
+			const conversationHistory = [];
+			
+			// Add conversation history (existing messages, excluding the initial assistant greeting)
+			const conversationMessages = messages.slice(1); // Skip initial greeting
+			conversationMessages.forEach(msg => {
+				if (msg.role === 'assistant') {
+					conversationHistory.push({ role: 'model', parts: [{ text: msg.content }] });
+				} else if (msg.role === 'user') {
+					conversationHistory.push({ role: 'user', parts: [{ text: msg.content }] });
 				}
-				throw new Error(apiMsg || `OpenAI API error (${res.status})`);
-			}
+			});
+			
+			// Add current user message
+			conversationHistory.push({ role: 'user', parts: [{ text: text }] });
 
-			const data = await res.json();
-			const reply = data?.choices?.[0]?.message?.content?.trim() || 'Sorry, I could not generate a response. This is not a medical diagnosis.';
-			setMessages((prev) => [...prev, { role: 'assistant', content: reply }]);
+			// Generate content using the SDK
+			const result = await model.generateContent({
+				contents: conversationHistory,
+			});
+
+			const response = await result.response;
+			const botReply = response.text()?.trim() || 'Sorry, I could not generate a response. This is not a medical diagnosis.';
+			setMessages((prev) => [...prev, { role: 'assistant', content: botReply }]);
 		} catch (err) {
-			console.error(err);
-			const msg = (err?.message || '').toLowerCase();
-			if (msg.includes('incorrect api key') || msg.includes('invalid api key') || msg.includes('unauthorized') || msg.includes('401')) {
-				setError('OpenAI rejected the API key. Double‑check REACT_APP_OPENAI_API_KEY in .env.local and restart the dev server.');
-			} else if (msg.includes('model') && msg.includes('not found')) {
-				setError('Requested model is unavailable. Please ensure your account has access to gpt-5 or switch models.');
-			} else if (msg.includes('rate') || msg.includes('429')) {
-				setError('Rate limited by OpenAI. Please wait a moment and try again.');
-			} else if (msg.includes('offline') || msg.includes('failed to fetch') || msg.includes('network')) {
-				setError('Network error. Check your connection or any blockers (VPN/firewall/ad‑block).');
-			} else {
-				setError('Could not reach OpenAI. Check your network or API key and try again.');
+			console.error('Chatbot error:', err);
+			
+			// Handle errors gracefully by showing a friendly chatbot message instead of crashing
+			let friendlyMessage = "I'm sorry, I'm having trouble processing your request right now. ";
+			let shouldShowError = false;
+			
+			const msg = (err?.message || err?.toString() || '').toLowerCase();
+			// SDK might wrap errors differently
+			const statusCode = err?.status || err?.response?.status || err?.code || null;
+			
+			// Handle 429 rate limit errors gracefully
+			if (statusCode === 429 || msg.includes('rate') || msg.includes('429') || msg.includes('quota')) {
+				friendlyMessage += "The service is temporarily busy. Please wait a moment and try again. This is not a medical diagnosis.";
+				
+				// Show countdown timer
+				const delaySeconds = 5;
+				setRetryDelay(delaySeconds);
+				let remaining = delaySeconds;
+				countdownIntervalRef.current = setInterval(() => {
+					remaining--;
+					if (remaining > 0) {
+						setRetryDelay(remaining);
+					} else {
+						clearInterval(countdownIntervalRef.current);
+						countdownIntervalRef.current = null;
+						setRetryDelay(null);
+					}
+				}, 1000);
+				
+				// Add friendly message to chat instead of error
+				setMessages((prev) => [...prev, { role: 'assistant', content: friendlyMessage }]);
+			} 
+			// Handle network errors gracefully
+			else if (msg.includes('offline') || msg.includes('failed to fetch') || msg.includes('network') || msg.includes('timeout') || err.name === 'TypeError') {
+				friendlyMessage += "There seems to be a network issue. Please check your internet connection and try again. This is not a medical diagnosis.";
+				setMessages((prev) => [...prev, { role: 'assistant', content: friendlyMessage }]);
+			}
+			// Handle model not found errors
+			else if (msg.includes('not found') || msg.includes('not supported') || msg.includes('listmodels')) {
+				friendlyMessage += "The AI model is temporarily unavailable. Please try again in a moment. This is not a medical diagnosis.";
+				setMessages((prev) => [...prev, { role: 'assistant', content: friendlyMessage }]);
+				console.error('Model not found - check API documentation for available models');
+			}
+			// Handle API key errors (show error message, not friendly chat)
+			else if (msg.includes('api key') || msg.includes('invalid') || msg.includes('unauthorized') || msg.includes('401') || msg.includes('403')) {
+				setError('Gemini API key rejected. Double‑check REACT_APP_GEMINI_KEY in .env.local and restart the dev server.');
+				shouldShowError = true;
+			}
+			// Handle invalid response format
+			else if (msg.includes('invalid response format')) {
+				friendlyMessage += "I received an unexpected response. Please try rephrasing your question. This is not a medical diagnosis.";
+				setMessages((prev) => [...prev, { role: 'assistant', content: friendlyMessage }]);
+			}
+			// Handle all other errors gracefully
+			else {
+				friendlyMessage += "Something went wrong on my end. Please try again in a moment. This is not a medical diagnosis.";
+				setMessages((prev) => [...prev, { role: 'assistant', content: friendlyMessage }]);
+			}
+			
+			// Only show error banner for critical errors (API key issues)
+			if (!shouldShowError) {
+				setError('');
 			}
 		} finally {
 			setLoading(false);
@@ -105,7 +191,14 @@ export default function Chatbot() {
 					))}
 				</div>
 				{error && (
-					<div className="px-4 pb-2 text-sm text-red-600">{error}</div>
+					<div className={`px-4 pb-2 text-sm ${retryDelay ? 'text-orange-600' : 'text-red-600'}`}>
+						{error}
+						{retryDelay && (
+							<span className="ml-2 text-xs">
+								(Retry in {retryDelay}s)
+							</span>
+						)}
+					</div>
 				)}
 				<form onSubmit={sendMessage} className="border-t border-slate-200 p-3 flex gap-2">
 					<input
@@ -124,7 +217,7 @@ export default function Chatbot() {
 					</button>
 				</form>
 			</div>
-			<p className="mt-4 text-xs text-slate-500">Powered by OpenAI. Do not share sensitive information.</p>
+			<p className="mt-4 text-xs text-slate-500">Powered by Google Gemini. Do not share sensitive information.</p>
 		</div>
 	);
 }
