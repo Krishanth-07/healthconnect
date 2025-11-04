@@ -25,34 +25,84 @@ export default function Navbar() {
 	};
 
 	return (
-		<nav className="bg-white border-b border-slate-200">
-			<div className="max-w-6xl mx-auto px-4">
-				<div className="flex items-center justify-between h-14">
-					<div className="text-blue-600 font-bold">HealthConnect</div>
-					<div className="flex items-center gap-4">
+		<nav className="bg-white border-b-2 border-primary-100 shadow-soft sticky top-0 z-50">
+			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+				<div className="flex items-center justify-between h-16">
+					<NavLink to="/" className="flex items-center gap-2 group">
+						<div className="text-2xl">🏥</div>
+						<span className="text-2xl font-display font-bold text-primary group-hover:text-primary-600 transition-colors">
+							HealthConnect
+						</span>
+					</NavLink>
+					<div className="flex items-center gap-2 sm:gap-4">
 						{currentUser && (
 							<>
-								<NavLink to="/" end className={({ isActive }) => `px-3 py-1 rounded ${isActive ? 'text-white bg-blue-600' : 'text-slate-700 hover:text-blue-600'}`}>Feed</NavLink>
-								<NavLink to="/donors" className={({ isActive }) => `px-3 py-1 rounded ${isActive ? 'text-white bg-blue-600' : 'text-slate-700 hover:text-blue-600'}`}>Donor Board</NavLink>
-								<NavLink to="/chatbot" className={({ isActive }) => `px-3 py-1 rounded ${isActive ? 'text-white bg-blue-600' : 'text-slate-700 hover:text-blue-600'}`}>Chatbot</NavLink>
-								<NavLink to="/heatmap" className={({ isActive }) => `px-3 py-1 rounded ${isActive ? 'text-white bg-blue-600' : 'text-slate-700 hover:text-blue-600'}`}>Disease Heatmap</NavLink>
+								<NavLink 
+									to="/" 
+									end 
+									className={({ isActive }) => 
+										`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 ${
+											isActive 
+												? 'text-white bg-primary shadow-soft' 
+												: 'text-slate-600 hover:text-primary hover:bg-primary-50'
+										}`
+									}
+								>
+									📋 Feed
+								</NavLink>
+								<NavLink 
+									to="/donors" 
+									className={({ isActive }) => 
+										`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 ${
+											isActive 
+												? 'text-white bg-primary shadow-soft' 
+												: 'text-slate-600 hover:text-primary hover:bg-primary-50'
+										}`
+									}
+								>
+									🩸 Donors
+								</NavLink>
+								<NavLink 
+									to="/chatbot" 
+									className={({ isActive }) => 
+										`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 ${
+											isActive 
+												? 'text-white bg-primary shadow-soft' 
+												: 'text-slate-600 hover:text-primary hover:bg-primary-50'
+										}`
+									}
+								>
+									💬 AI Chat
+								</NavLink>
+								<NavLink 
+									to="/heatmap" 
+									className={({ isActive }) => 
+										`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 ${
+											isActive 
+												? 'text-white bg-primary shadow-soft' 
+												: 'text-slate-600 hover:text-primary hover:bg-primary-50'
+										}`
+									}
+								>
+									🗺️ Heatmap
+								</NavLink>
 							</>
 						)}
 						{currentUser ? (
-							<div className="flex items-center gap-3 ml-2">
+							<div className="flex items-center gap-3 ml-2 pl-3 border-l-2 border-primary-100">
 								<div className="flex items-center gap-2">
-									<div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-										<span className="text-blue-600 font-semibold text-sm">
+									<div className="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center shadow-soft">
+										<span className="text-primary font-semibold text-sm">
 											{currentUser.displayName?.charAt(0).toUpperCase() || currentUser.email?.charAt(0).toUpperCase() || 'U'}
 										</span>
 									</div>
-									<span className="text-sm text-slate-700 hidden sm:inline">
+									<span className="text-sm font-medium text-slate-700 hidden md:inline">
 										{currentUser.displayName || currentUser.email?.split('@')[0] || 'User'}
 									</span>
 								</div>
 								<button
 									onClick={handleSignOut}
-									className="px-3 py-1 rounded text-sm text-slate-700 hover:text-red-600 hover:bg-red-50 transition-colors"
+									className="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 transition-all duration-200"
 								>
 									Sign Out
 								</button>
@@ -60,7 +110,7 @@ export default function Navbar() {
 						) : (
 							<NavLink 
 								to="/auth" 
-								className="px-3 py-1 rounded text-sm text-white bg-blue-600 hover:bg-blue-700 transition-colors"
+								className="btn-primary text-sm px-4 py-2"
 							>
 								Sign In
 							</NavLink>

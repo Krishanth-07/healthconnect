@@ -66,10 +66,10 @@ function App() {
   }
 
   return (
-    <BrowserRouter>
-      <div className="min-h-screen bg-slate-50">
-        {currentUser && <Navbar />}
-        <main className="max-w-7xl mx-auto px-4 py-6">
+      <BrowserRouter>
+        <div className="min-h-screen bg-secondary">
+          {currentUser && <Navbar />}
+          <main className="w-full">
           <Routes>
             <Route path="/" element={currentUser ? <Feed /> : <Auth />} />
             <Route path="/donors" element={currentUser ? <DonorBoard /> : <Auth />} />

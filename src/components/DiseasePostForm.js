@@ -214,14 +214,17 @@ export default function DiseasePostForm({ isOpen, onClose }) {
 	if (!isOpen) return null;
 
 	return (
-		<div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
-			<div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-				<div className="sticky top-0 bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center">
-					<h2 className="text-xl font-semibold text-slate-700">Report Disease</h2>
+		<div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40 backdrop-blur-sm p-4">
+			<div className="bg-white rounded-3xl shadow-soft-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+				<div className="sticky top-0 bg-white border-b-2 border-primary-100 px-6 py-5 flex justify-between items-center rounded-t-3xl">
+					<div className="flex items-center gap-3">
+						<div className="text-2xl">⚠️</div>
+						<h2 className="text-2xl font-display font-bold text-slate-800">Report Disease</h2>
+					</div>
 					<button
 						type="button"
 						onClick={handleClose}
-						className="text-slate-400 hover:text-slate-600 transition-colors"
+						className="text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full p-2 transition-all duration-200"
 						aria-label="Close"
 					>
 						<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -231,137 +234,153 @@ export default function DiseasePostForm({ isOpen, onClose }) {
 				</div>
 				
 				<div className="p-6">
-			
-			{successMessage && (
-				<div className="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded">
-					{successMessage}
-				</div>
-			)}
-
-			{error && (
-				<div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-					{error}
-				</div>
-			)}
-
-			<form onSubmit={handleSubmit} className="space-y-4">
-				<div>
-					<label htmlFor="diseaseName" className="block text-sm font-medium text-slate-700 mb-2">
-						Disease Name <span className="text-red-500">*</span>
-					</label>
-					<input
-						type="text"
-						id="diseaseName"
-						value={diseaseName}
-						onChange={(e) => setDiseaseName(e.target.value)}
-						placeholder="Enter disease name"
-						className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-						required
-					/>
-				</div>
-
-				<div>
-					<label htmlFor="description" className="block text-sm font-medium text-slate-700 mb-2">
-						Description <span className="text-red-500">*</span>
-					</label>
-					<textarea
-						id="description"
-						value={description}
-						onChange={(e) => setDescription(e.target.value)}
-						placeholder="Describe the disease symptoms, spread, or any relevant information"
-						className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none"
-						rows="4"
-						required
-					/>
-				</div>
-
-				<div>
-					<label className="block text-sm font-medium text-slate-700 mb-2">
-						Location <span className="text-red-500">*</span>
-					</label>
-					<div className="space-y-2">
-						<button
-							type="button"
-							onClick={getCurrentLocation}
-							disabled={isLoadingLocation}
-							className="w-full md:w-auto px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-						>
-							{isLoadingLocation ? 'Getting Location...' : 'Get Current Location'}
-						</button>
-						
-						{location && (
-							<div className="p-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-700">
-								<strong>Location captured:</strong>
-								<br />
-								Latitude: {location.latitude.toFixed(6)}
-								<br />
-								Longitude: {location.longitude.toFixed(6)}
-								{location.accuracy && (
-									<>
-										<br />
-										Accuracy: ±{Math.round(location.accuracy)}m
-									</>
-								)}
+					{successMessage && (
+						<div className="mb-6 bg-primary-50 border-2 border-primary-200 text-primary-700 px-5 py-4 rounded-2xl">
+							<div className="flex items-center gap-2">
+								<span className="text-xl">✅</span>
+								<span className="font-medium">{successMessage}</span>
 							</div>
-						)}
+						</div>
+					)}
 
-						{locationError && (
-							<div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
-								{locationError}
+					{error && (
+						<div className="mb-6 bg-red-50 border-2 border-red-200 text-red-700 px-5 py-4 rounded-2xl">
+							<div className="flex items-center gap-2">
+								<span className="text-xl">❌</span>
+								<span className="font-medium">{error}</span>
 							</div>
-						)}
-					</div>
-				</div>
+						</div>
+					)}
 
-				<div>
-					<label htmlFor="medicalCertificate" className="block text-sm font-medium text-slate-700 mb-2">
-						Medical Certificate (optional)
-					</label>
-					<div className="space-y-2">
-						<input
-							type="file"
-							id="medicalCertificate"
-							onChange={handleFileChange}
-							accept=".pdf,.jpg,.jpeg,.png,.gif"
-							className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-						/>
-						{certificateFileName && (
-							<div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
-								<strong>Selected file:</strong> {certificateFileName}
+					<form onSubmit={handleSubmit} className="space-y-6">
+						<div>
+							<label htmlFor="diseaseName" className="block text-sm font-semibold text-slate-700 mb-3">
+								🦠 Disease Name <span className="text-red-500">*</span>
+							</label>
+							<input
+								type="text"
+								id="diseaseName"
+								value={diseaseName}
+								onChange={(e) => setDiseaseName(e.target.value)}
+								placeholder="e.g., Influenza, COVID-19, Dengue"
+								className="input-field text-base py-3"
+								required
+							/>
+						</div>
+
+						<div>
+							<label htmlFor="description" className="block text-sm font-semibold text-slate-700 mb-3">
+								📝 Description <span className="text-red-500">*</span>
+							</label>
+							<textarea
+								id="description"
+								value={description}
+								onChange={(e) => setDescription(e.target.value)}
+								placeholder="Describe symptoms, spread, affected areas, or any relevant information..."
+								className="input-field resize-none text-base py-3"
+								rows="5"
+								required
+							/>
+						</div>
+
+						<div>
+							<label className="block text-sm font-semibold text-slate-700 mb-3">
+								📍 Location <span className="text-red-500">*</span>
+							</label>
+							<div className="space-y-3">
 								<button
 									type="button"
-									onClick={() => {
-										setMedicalCertificate(null);
-										setCertificateFileName('');
-										document.getElementById('medicalCertificate').value = '';
-									}}
-									className="ml-2 text-red-600 hover:text-red-700 underline"
+									onClick={getCurrentLocation}
+									disabled={isLoadingLocation}
+									className="w-full px-6 py-4 bg-accent text-white rounded-2xl hover:bg-accent-600 transition-all duration-200 font-semibold text-lg shadow-soft hover:shadow-soft-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
 								>
-									Remove
+									<span className="text-2xl">📍</span>
+									{isLoadingLocation ? 'Getting Location...' : 'Detect Location'}
 								</button>
-							</div>
-						)}
-						<p className="text-xs text-slate-500">Accepted formats: PDF, JPG, PNG, GIF (Max 10MB)</p>
-					</div>
-				</div>
+						
+								{location && (
+									<div className="p-4 bg-primary-50 border-2 border-primary-200 rounded-2xl">
+										<div className="flex items-start gap-3">
+											<span className="text-2xl">✅</span>
+											<div className="flex-1">
+												<p className="font-semibold text-primary-700 mb-2">Location captured successfully!</p>
+												<div className="text-sm text-primary-600 space-y-1">
+													<p><strong>Latitude:</strong> {location.latitude.toFixed(6)}</p>
+													<p><strong>Longitude:</strong> {location.longitude.toFixed(6)}</p>
+													{location.accuracy && (
+														<p><strong>Accuracy:</strong> ±{Math.round(location.accuracy)}m</p>
+													)}
+												</div>
+											</div>
+										</div>
+									</div>
+								)}
 
-				<div className="flex gap-3 pt-2">
-					<button
-						type="button"
-						onClick={handleClose}
-						className="flex-1 bg-slate-200 text-slate-700 py-2 px-4 rounded-lg hover:bg-slate-300 transition-colors font-medium"
-					>
-						Cancel
-					</button>
-					<button
-						type="submit"
-						disabled={isSubmitting || !location || isUploadingCertificate}
-						className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-					>
-						{isUploadingCertificate ? 'Uploading Certificate...' : isSubmitting ? 'Submitting...' : 'Submit Disease Report'}
-					</button>
-				</div>
-			</form>
+								{locationError && (
+									<div className="p-4 bg-red-50 border-2 border-red-200 rounded-2xl">
+										<div className="flex items-start gap-3">
+											<span className="text-xl">⚠️</span>
+											<p className="text-red-700 font-medium">{locationError}</p>
+										</div>
+									</div>
+								)}
+							</div>
+						</div>
+
+						<div>
+							<label htmlFor="medicalCertificate" className="block text-sm font-semibold text-slate-700 mb-3">
+								📄 Medical Certificate (optional)
+							</label>
+							<div className="space-y-3">
+								<input
+									type="file"
+									id="medicalCertificate"
+									onChange={handleFileChange}
+									accept=".pdf,.jpg,.jpeg,.png,.gif"
+									className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-primary-300 focus:border-primary outline-none transition-all duration-200 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 cursor-pointer"
+								/>
+								{certificateFileName && (
+									<div className="p-4 bg-primary-50 border-2 border-primary-200 rounded-xl">
+										<div className="flex items-center justify-between">
+											<div className="flex items-center gap-2">
+												<span className="text-lg">📎</span>
+												<span className="text-sm font-medium text-primary-700">{certificateFileName}</span>
+											</div>
+											<button
+												type="button"
+												onClick={() => {
+													setMedicalCertificate(null);
+													setCertificateFileName('');
+													document.getElementById('medicalCertificate').value = '';
+												}}
+												className="text-red-600 hover:text-red-700 hover:bg-red-50 px-3 py-1 rounded-lg text-sm font-medium transition-all duration-200"
+											>
+												Remove
+											</button>
+										</div>
+									</div>
+								)}
+								<p className="text-xs text-slate-500">Accepted formats: PDF, JPG, PNG, GIF (Max 10MB)</p>
+							</div>
+						</div>
+
+						<div className="flex gap-4 pt-4">
+							<button
+								type="button"
+								onClick={handleClose}
+								className="flex-1 btn-secondary py-3.5 text-base"
+							>
+								Cancel
+							</button>
+							<button
+								type="submit"
+								disabled={isSubmitting || !location || isUploadingCertificate}
+								className="flex-1 btn-primary py-3.5 text-base disabled:opacity-50 disabled:cursor-not-allowed"
+							>
+								{isUploadingCertificate ? '📤 Uploading Certificate...' : isSubmitting ? '⏳ Submitting...' : '✅ Submit Report'}
+							</button>
+						</div>
+					</form>
 				</div>
 			</div>
 		</div>

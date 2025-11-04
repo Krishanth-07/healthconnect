@@ -152,111 +152,122 @@ export default function Feed() {
 	};
 
 	return (
-		<div className="p-6 max-w-3xl mx-auto">
-			<div className="flex justify-between items-center mb-6">
-				<h1 className="text-3xl font-bold text-slate-800">Feed</h1>
-				<button
-					onClick={() => setIsDiseaseFormOpen(true)}
-					className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium"
-				>
-					Report Disease
-				</button>
-			</div>
-			
-			{/* Disease Post Form Modal */}
-			<DiseasePostForm isOpen={isDiseaseFormOpen} onClose={() => setIsDiseaseFormOpen(false)} />
-			
-			{/* Post Creation Form */}
-			<div className="bg-white rounded-lg shadow-md p-6 mb-6">
-				<h2 className="text-xl font-semibold mb-4 text-slate-700">Create a Post</h2>
-				{currentUser && (
-					<div className="mb-4 p-3 bg-blue-50 rounded-lg text-sm text-blue-700">
-						Posting as: <span className="font-semibold">{currentUser.displayName || currentUser.email?.split('@')[0] || 'Anonymous'}</span>
+		<div className="min-h-screen bg-secondary py-8">
+			<div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+				{/* Header */}
+				<div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+					<div>
+						<h1 className="text-4xl font-display font-bold text-slate-800 mb-2">Health Feed</h1>
+						<p className="text-slate-600 text-lg">Stay connected with your health community 💚</p>
 					</div>
-				)}
-				<form onSubmit={handleSubmit} className="space-y-4">
-					{!currentUser && (
+					<button
+						onClick={() => setIsDiseaseFormOpen(true)}
+						className="btn-primary flex items-center gap-2 text-base px-6 py-3"
+					>
+						<span>⚠️</span> Report Disease
+					</button>
+				</div>
+				
+				{/* Disease Post Form Modal */}
+				<DiseasePostForm isOpen={isDiseaseFormOpen} onClose={() => setIsDiseaseFormOpen(false)} />
+				
+				{/* Post Creation Form */}
+				<div className="card mb-8">
+					<div className="flex items-center gap-3 mb-6">
+						<div className="text-2xl">✍️</div>
+						<h2 className="text-2xl font-display font-semibold text-slate-800">Create a Post</h2>
+					</div>
+					{currentUser && (
+						<div className="mb-6 p-4 bg-primary-50 rounded-xl border-2 border-primary-100">
+							<span className="text-sm font-medium text-primary-700">Posting as:</span>
+							<span className="text-sm font-semibold text-primary ml-2">
+								{currentUser.displayName || currentUser.email?.split('@')[0] || 'Anonymous'}
+							</span>
+						</div>
+					)}
+					<form onSubmit={handleSubmit} className="space-y-5">
+						{!currentUser && (
+							<div>
+								<label htmlFor="username" className="block text-sm font-medium text-slate-700 mb-2">
+									👤 Your Name (optional)
+								</label>
+								<input
+									type="text"
+									id="username"
+									value={username}
+									onChange={(e) => setUsername(e.target.value)}
+									placeholder="Enter your name or leave blank for Anonymous"
+									className="input-field"
+								/>
+							</div>
+						)}
 						<div>
-							<label htmlFor="username" className="block text-sm font-medium text-slate-700 mb-2">
-								Your Name (optional)
+							<label htmlFor="text" className="block text-sm font-medium text-slate-700 mb-2">
+								💭 Post Content
+							</label>
+							<textarea
+								id="text"
+								value={text}
+								onChange={(e) => setText(e.target.value)}
+								placeholder="Share your health updates, questions, or experiences..."
+								className="input-field resize-none"
+								rows="5"
+								required
+							/>
+						</div>
+						<div>
+							<label htmlFor="tag" className="block text-sm font-medium text-slate-700 mb-2">
+								🏷️ Tag
 							</label>
 							<input
 								type="text"
-								id="username"
-								value={username}
-								onChange={(e) => setUsername(e.target.value)}
-								placeholder="Enter your name or leave blank for Anonymous"
-								className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+								id="tag"
+								value={tag}
+								onChange={(e) => setTag(e.target.value)}
+								placeholder="e.g., #health, #donation, #community, #wellness"
+								className="input-field"
+								required
 							/>
 						</div>
-					)}
-					<div>
-						<label htmlFor="text" className="block text-sm font-medium text-slate-700 mb-2">
-							Post Text
-						</label>
-						<textarea
-							id="text"
-							value={text}
-							onChange={(e) => setText(e.target.value)}
-							placeholder="What's on your mind?"
-							className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none"
-							rows="4"
-							required
-						/>
-					</div>
-					<div>
-						<label htmlFor="tag" className="block text-sm font-medium text-slate-700 mb-2">
-							Tag
-						</label>
-						<input
-							type="text"
-							id="tag"
-							value={tag}
-							onChange={(e) => setTag(e.target.value)}
-							placeholder="e.g., #health, #donation, #community"
-							className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-							required
-						/>
-					</div>
-					<button
-						type="submit"
-						className="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium"
-					>
-						Post
-					</button>
-				</form>
-			</div>
+						<button
+							type="submit"
+							className="btn-primary w-full text-base py-3.5"
+						>
+							📤 Post
+						</button>
+					</form>
+				</div>
 
-			{/* Posts Display */}
-			<div className="space-y-4">
-				<h2 className="text-2xl font-semibold mb-4 text-slate-800">All Posts</h2>
-				{posts.length === 0 ? (
-					<div className="bg-white rounded-lg shadow-md p-8 text-center text-slate-500">
-						No posts yet. Be the first to post!
-					</div>
-				) : (
-					posts.map((post) => (
-						<div key={post.id} className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
-							<div className="flex items-start justify-between mb-3">
-								<div className="flex items-center gap-3">
-									<div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-										<span className="text-blue-600 font-semibold">
-											{post.username?.charAt(0).toUpperCase() || 'U'}
-										</span>
+				{/* Posts Display */}
+				<div className="space-y-6">
+					<h2 className="text-3xl font-display font-bold text-slate-800 mb-2">Community Posts</h2>
+					{posts.length === 0 ? (
+						<div className="card text-center py-12">
+							<div className="text-6xl mb-4">📭</div>
+							<p className="text-xl font-medium text-slate-600 mb-2">No posts yet</p>
+							<p className="text-slate-500">Be the first to share with the community!</p>
+						</div>
+					) : (
+						posts.map((post) => (
+							<div key={post.id} className="card hover:scale-[1.01]">
+								<div className="flex items-start justify-between mb-4">
+									<div className="flex items-center gap-3">
+										<div className="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center shadow-soft">
+											<span className="text-primary font-bold text-lg">
+												{post.username?.charAt(0).toUpperCase() || 'U'}
+											</span>
+										</div>
+										<div>
+											<p className="font-semibold text-lg text-slate-800">{post.username || 'Anonymous'}</p>
+											<p className="text-sm text-slate-500 flex items-center gap-1">
+												<span>🕐</span> {formatTimestamp(post.timestamp)}
+											</p>
+										</div>
 									</div>
-									<div>
-										<p className="font-semibold text-slate-800">{post.username || 'Anonymous'}</p>
-										<p className="text-sm text-slate-500">{formatTimestamp(post.timestamp)}</p>
-									</div>
-								</div>
-								<div className="flex items-center gap-2">
-									<span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-medium">
-										{post.tag}
-									</span>
 									{currentUser && post.userId === currentUser.uid && (
 										<button
 											onClick={() => handleDelete(post.id, post.userId)}
-											className="text-red-600 hover:text-red-700 hover:bg-red-50 p-2 rounded transition-colors"
+											className="text-red-500 hover:text-red-600 hover:bg-red-50 p-2 rounded-xl transition-all duration-200"
 											title="Delete post"
 										>
 											<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -265,11 +276,16 @@ export default function Feed() {
 										</button>
 									)}
 								</div>
+								<p className="text-slate-700 leading-relaxed text-base mb-4 whitespace-pre-wrap">{post.text}</p>
+								<div className="flex items-center gap-2 pt-4 border-t-2 border-secondary">
+									<span className="bg-primary-100 text-primary-700 px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-1">
+										<span>🏷️</span> {post.tag}
+									</span>
+								</div>
 							</div>
-							<p className="text-slate-700 leading-relaxed whitespace-pre-wrap">{post.text}</p>
-						</div>
-					))
-				)}
+						))
+					)}
+				</div>
 			</div>
 		</div>
 	);

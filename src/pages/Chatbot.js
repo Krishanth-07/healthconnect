@@ -115,17 +115,45 @@ export default function Chatbot() {
 			let shouldShowError = false;
 			
 			const msg = (err?.message || err?.toString() || '').toLowerCase();
-			// SDK might wrap errors differently
-			const statusCode = err?.status || err?.response?.status || err?.code || null;
+			// SDK might wrap errors differently - check various error properties
+			const statusCode = err?.status || err?.response?.status || err?.code || err?.statusCode || null;
 			
+			// Handle 503 service unavailable / overloaded errors gracefully
+			if (statusCode === 503 || msg.includes('overloaded') || msg.includes('503') || msg.includes('service unavailable') || msg.includes('try again later')) {
+				friendlyMessage += "The AI service is currently overloaded. Please wait a moment and try again. This is not a medical diagnosis.";
+				
+				// Show countdown timer
+				const delaySeconds = 10; // Longer delay for overloaded service
+				setRetryDelay(delaySeconds);
+				let remaining = delaySeconds;
+				if (countdownIntervalRef.current) {
+					clearInterval(countdownIntervalRef.current);
+				}
+				countdownIntervalRef.current = setInterval(() => {
+					remaining--;
+					if (remaining > 0) {
+						setRetryDelay(remaining);
+					} else {
+						clearInterval(countdownIntervalRef.current);
+						countdownIntervalRef.current = null;
+						setRetryDelay(null);
+					}
+				}, 1000);
+				
+				// Add friendly message to chat instead of error
+				setMessages((prev) => [...prev, { role: 'assistant', content: friendlyMessage }]);
+			}
 			// Handle 429 rate limit errors gracefully
-			if (statusCode === 429 || msg.includes('rate') || msg.includes('429') || msg.includes('quota')) {
+			else if (statusCode === 429 || msg.includes('rate') || msg.includes('429') || msg.includes('quota')) {
 				friendlyMessage += "The service is temporarily busy. Please wait a moment and try again. This is not a medical diagnosis.";
 				
 				// Show countdown timer
 				const delaySeconds = 5;
 				setRetryDelay(delaySeconds);
 				let remaining = delaySeconds;
+				if (countdownIntervalRef.current) {
+					clearInterval(countdownIntervalRef.current);
+				}
 				countdownIntervalRef.current = setInterval(() => {
 					remaining--;
 					if (remaining > 0) {
@@ -178,46 +206,98 @@ export default function Chatbot() {
 	}
 
 	return (
-		<div className="p-6 max-w-3xl mx-auto">
-			<h1 className="text-3xl font-bold mb-6 text-slate-800">Symptom Chatbot</h1>
-			<div className="bg-white rounded-lg shadow-md">
-				<div ref={listRef} className="max-h-[60vh] overflow-y-auto p-4 space-y-3">
-					{messages.map((m, idx) => (
-						<div key={idx} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-							<div className={`${m.role === 'user' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-800'} px-4 py-2 rounded-2xl max-w-[80%] whitespace-pre-wrap`}>
-								{m.content}
-							</div>
-						</div>
-					))}
+		<div className="min-h-screen bg-secondary py-8">
+			<div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+				{/* Header */}
+				<div className="mb-8 text-center">
+					<div className="flex items-center justify-center gap-3 mb-4">
+						<div className="text-5xl">💬</div>
+						<h1 className="text-4xl font-display font-bold text-slate-800">AI Health Assistant</h1>
+					</div>
+					<p className="text-slate-600 text-lg">Describe your symptoms and get guidance 💚</p>
 				</div>
-				{error && (
-					<div className={`px-4 pb-2 text-sm ${retryDelay ? 'text-orange-600' : 'text-red-600'}`}>
-						{error}
-						{retryDelay && (
-							<span className="ml-2 text-xs">
-								(Retry in {retryDelay}s)
-							</span>
+
+				{/* Chat Window */}
+				<div className="card p-0 overflow-hidden">
+					{/* Chat Messages */}
+					<div ref={listRef} className="max-h-[60vh] overflow-y-auto p-6 space-y-4 bg-secondary/30">
+						{messages.map((m, idx) => (
+							<div key={idx} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+								<div className={`${
+									m.role === 'user' 
+										? 'bg-accent text-white shadow-soft' 
+										: 'bg-white text-slate-800 shadow-soft border-2 border-primary-100'
+								} px-5 py-3 rounded-2xl max-w-[80%] whitespace-pre-wrap transition-all duration-200 hover:shadow-soft-lg`}>
+									{m.role === 'assistant' && (
+										<div className="flex items-center gap-2 mb-2">
+											<span className="text-lg">🤖</span>
+											<span className="text-xs font-semibold text-primary uppercase">AI Assistant</span>
+										</div>
+									)}
+									<p className="text-base leading-relaxed">{m.content}</p>
+								</div>
+							</div>
+						))}
+						{loading && (
+							<div className="flex justify-start">
+								<div className="bg-white text-slate-800 shadow-soft border-2 border-primary-100 px-5 py-3 rounded-2xl">
+									<div className="flex items-center gap-2">
+										<span className="text-lg">🤖</span>
+										<div className="flex gap-1">
+											<div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0s' }}></div>
+											<div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+											<div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
+										</div>
+									</div>
+								</div>
+							</div>
 						)}
 					</div>
-				)}
-				<form onSubmit={sendMessage} className="border-t border-slate-200 p-3 flex gap-2">
-					<input
-						type="text"
-						value={input}
-						onChange={(e) => setInput(e.target.value)}
-						placeholder="Describe your symptoms..."
-						className="flex-1 px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-					/>
-					<button
-						type="submit"
-						disabled={loading}
-						className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
-					>
-						{loading ? 'Sending...' : 'Send'}
-					</button>
-				</form>
+
+					{/* Error Message */}
+					{error && (
+						<div className={`px-6 py-3 border-t-2 border-slate-200 ${
+							retryDelay ? 'bg-orange-50 text-orange-700 border-orange-200' : 'bg-red-50 text-red-700 border-red-200'
+						}`}>
+							<div className="flex items-center gap-2 text-sm font-medium">
+								<span>{retryDelay ? '⏳' : '❌'}</span>
+								<span>{error}</span>
+								{retryDelay && (
+									<span className="ml-2 text-xs bg-white px-2 py-1 rounded-lg">
+										Retry in {retryDelay}s
+									</span>
+								)}
+							</div>
+						</div>
+					)}
+
+					{/* Input Form */}
+					<form onSubmit={sendMessage} className="border-t-2 border-slate-200 p-4 bg-white">
+						<div className="flex gap-3">
+							<input
+								type="text"
+								value={input}
+								onChange={(e) => setInput(e.target.value)}
+								placeholder="Describe your symptoms..."
+								className="flex-1 input-field py-3 text-base"
+								disabled={loading}
+							/>
+							<button
+								type="submit"
+								disabled={loading || !input.trim()}
+								className="btn-primary px-6 py-3 text-base disabled:opacity-50 disabled:cursor-not-allowed"
+							>
+								{loading ? '⏳ Sending...' : '📤 Send'}
+							</button>
+						</div>
+					</form>
+				</div>
+
+				{/* Footer */}
+				<p className="mt-6 text-center text-sm text-slate-500">
+					Powered by Google Gemini AI. This is not a medical diagnosis. For emergencies, contact your doctor immediately. 🏥
+				</p>
 			</div>
-			<p className="mt-4 text-xs text-slate-500">Powered by Google Gemini. Do not share sensitive information.</p>
 		</div>
 	);
 }

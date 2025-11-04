@@ -262,96 +262,122 @@ export default function DiseaseHeatmap() {
 
 	if (loading) {
 		return (
-			<div className="p-6">
-				<div className="text-slate-600">Loading disease heatmap...</div>
+			<div className="min-h-screen bg-secondary flex items-center justify-center">
+				<div className="text-center">
+					<div className="text-6xl mb-4 animate-pulse">🗺️</div>
+					<div className="text-xl font-display font-semibold text-slate-600">Loading disease heatmap...</div>
+				</div>
 			</div>
 		);
 	}
 
 	return (
-		<div className="p-6 max-w-7xl mx-auto">
-			<div className="mb-6">
-				<h1 className="text-3xl font-bold mb-4 text-slate-800">Disease Heatmap</h1>
-				
-				{/* Filter dropdown */}
-				<div className="bg-white rounded-lg shadow-md p-4 mb-4">
-					<label htmlFor="diseaseFilter" className="block text-sm font-medium text-slate-700 mb-2">
-						Filter by Disease
-					</label>
-					<select
-						id="diseaseFilter"
-						value={selectedDisease}
-						onChange={(e) => setSelectedDisease(e.target.value)}
-						className="w-full md:w-auto px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-					>
-						<option value="">All Diseases</option>
-						{diseaseNames.map(name => (
-							<option key={name} value={name}>{name}</option>
-						))}
-					</select>
-					{selectedDisease && (
-						<button
-							onClick={() => setSelectedDisease('')}
-							className="ml-2 px-3 py-1 text-sm bg-slate-200 text-slate-700 rounded hover:bg-slate-300 transition-colors"
-						>
-							Clear Filter
-						</button>
+		<div className="min-h-screen bg-secondary py-8">
+			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+				{/* Header */}
+				<div className="mb-6">
+					<div className="flex items-center gap-3 mb-4">
+						<div className="text-4xl">🗺️</div>
+						<div>
+							<h1 className="text-4xl font-display font-bold text-slate-800 mb-2">Disease Heatmap</h1>
+							<p className="text-slate-600 text-lg">Track disease outbreaks in real-time 💚</p>
+						</div>
+					</div>
+					
+					{/* Filter and Legend */}
+					<div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+						{/* Filter dropdown */}
+						<div className="card lg:col-span-2">
+							<label htmlFor="diseaseFilter" className="block text-sm font-semibold text-slate-700 mb-3">
+								🦠 Filter by Disease
+							</label>
+							<div className="flex gap-3">
+								<select
+									id="diseaseFilter"
+									value={selectedDisease}
+									onChange={(e) => setSelectedDisease(e.target.value)}
+									className="flex-1 input-field py-3"
+								>
+									<option value="">All Diseases</option>
+									{diseaseNames.map(name => (
+										<option key={name} value={name}>{name}</option>
+									))}
+								</select>
+								{selectedDisease && (
+									<button
+										onClick={() => setSelectedDisease('')}
+										className="btn-secondary px-4 py-3 text-sm"
+									>
+										Clear
+									</button>
+								)}
+							</div>
+						</div>
+
+						{/* Legend */}
+						<div className="card">
+							<h3 className="text-sm font-display font-bold text-slate-700 mb-3">📊 Severity Legend</h3>
+							<div className="space-y-2">
+								<div className="flex items-center gap-3">
+									<div className="w-6 h-6 rounded-full bg-primary-500 shadow-soft"></div>
+									<span className="text-sm text-slate-600">1 report</span>
+								</div>
+								<div className="flex items-center gap-3">
+									<div className="w-6 h-6 rounded-full bg-primary-400 shadow-soft"></div>
+									<span className="text-sm text-slate-600">2 reports</span>
+								</div>
+								<div className="flex items-center gap-3">
+									<div className="w-6 h-6 rounded-full bg-yellow-400 shadow-soft"></div>
+									<span className="text-sm text-slate-600">3 reports</span>
+								</div>
+								<div className="flex items-center gap-3">
+									<div className="w-6 h-6 rounded-full bg-orange-400 shadow-soft"></div>
+									<span className="text-sm text-slate-600">4 reports</span>
+								</div>
+								<div className="flex items-center gap-3">
+									<div className="w-6 h-6 rounded-full bg-red-500 shadow-soft"></div>
+									<span className="text-sm text-slate-600">5+ reports</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				{/* Map - fills 80% of viewport */}
+				<div className="card p-0 overflow-hidden mb-6" style={{ height: '80vh', minHeight: '600px' }}>
+					{locationGroups.length === 0 ? (
+						<div className="flex items-center justify-center h-full text-center">
+							<div>
+								<div className="text-6xl mb-4">📭</div>
+								<p className="text-xl font-medium text-slate-600 mb-2">No disease reports found</p>
+								<p className="text-slate-500">
+									{selectedDisease && `Try selecting a different disease or view all diseases.`}
+								</p>
+							</div>
+						</div>
+					) : (
+						<DiseaseMap locationGroups={locationGroups} center={center} />
 					)}
 				</div>
 
-				{/* Legend */}
-				<div className="bg-white rounded-lg shadow-md p-4 mb-4">
-					<h3 className="text-sm font-semibold text-slate-700 mb-2">Severity Legend</h3>
-					<div className="flex flex-wrap gap-4 text-xs">
-						<div className="flex items-center gap-2">
-							<div className="w-4 h-4 rounded-full bg-green-500"></div>
-							<span>1 report</span>
+				{/* Stats */}
+				<div className="card">
+					<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+						<div className="text-center p-4 bg-primary-50 rounded-2xl border-2 border-primary-100">
+							<div className="text-3xl mb-2">📊</div>
+							<div className="text-2xl font-display font-bold text-primary mb-1">{filteredPosts.length}</div>
+							<div className="text-sm font-medium text-primary-700">Total Reports</div>
 						</div>
-						<div className="flex items-center gap-2">
-							<div className="w-4 h-4 rounded-full bg-lime-500"></div>
-							<span>2 reports</span>
+						<div className="text-center p-4 bg-accent-50 rounded-2xl border-2 border-accent-100">
+							<div className="text-3xl mb-2">📍</div>
+							<div className="text-2xl font-display font-bold text-accent mb-1">{locationGroups.length}</div>
+							<div className="text-sm font-medium text-accent-700">Locations</div>
 						</div>
-						<div className="flex items-center gap-2">
-							<div className="w-4 h-4 rounded-full bg-yellow-500"></div>
-							<span>3 reports</span>
+						<div className="text-center p-4 bg-primary-50 rounded-2xl border-2 border-primary-100">
+							<div className="text-3xl mb-2">🦠</div>
+							<div className="text-2xl font-display font-bold text-primary mb-1">{selectedDisease ? 1 : diseaseNames.length}</div>
+							<div className="text-sm font-medium text-primary-700">Disease Types</div>
 						</div>
-						<div className="flex items-center gap-2">
-							<div className="w-4 h-4 rounded-full bg-orange-500"></div>
-							<span>4 reports</span>
-						</div>
-						<div className="flex items-center gap-2">
-							<div className="w-4 h-4 rounded-full bg-red-500"></div>
-							<span>5+ reports</span>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			{/* Map */}
-			<div className="bg-white rounded-lg shadow-md overflow-hidden" style={{ height: '600px' }}>
-				{locationGroups.length === 0 ? (
-					<div className="flex items-center justify-center h-full text-slate-500">
-						No disease reports found. {selectedDisease && `Try selecting a different disease or view all diseases.`}
-					</div>
-				) : (
-					<DiseaseMap locationGroups={locationGroups} center={center} />
-				)}
-			</div>
-
-			{/* Stats */}
-			<div className="mt-4 bg-white rounded-lg shadow-md p-4">
-				<div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-					<div>
-						<span className="font-semibold text-slate-700">Total Reports: </span>
-						<span className="text-slate-600">{filteredPosts.length}</span>
-					</div>
-					<div>
-						<span className="font-semibold text-slate-700">Locations: </span>
-						<span className="text-slate-600">{locationGroups.length}</span>
-					</div>
-					<div>
-						<span className="font-semibold text-slate-700">Disease Types: </span>
-						<span className="text-slate-600">{selectedDisease ? 1 : diseaseNames.length}</span>
 					</div>
 				</div>
 			</div>

@@ -721,90 +721,113 @@ export default function DonorBoard() {
 
 	if (loading) {
 		return (
-			<div className="p-6"><div className="text-slate-600">Checking authentication...</div></div>
+			<div className="min-h-screen bg-secondary flex items-center justify-center">
+				<div className="text-center">
+					<div className="text-6xl mb-4 animate-pulse">🩸</div>
+					<div className="text-xl font-display font-semibold text-slate-600">Checking authentication...</div>
+				</div>
+			</div>
 		);
 	}
 
 		return (
-		<div className="p-6 max-w-6xl mx-auto">
-			<h1 className="text-3xl font-bold mb-6 text-slate-800">
-				{isEditing ? 'Update Donor Details' : 'Donor Registration'}
-			</h1>
-			
-			{/* Tabs for Navigation */}
-			<div className="mb-6 border-b border-slate-200">
-				<div className="flex space-x-1">
-					<button
-						onClick={() => setActiveTab('donors')}
-						className={`px-4 py-2 font-medium text-sm transition-colors ${
-							activeTab === 'donors'
-								? 'border-b-2 border-blue-600 text-blue-600'
-								: 'text-slate-600 hover:text-slate-800'
-						}`}
-					>
-						Donor Registration
-					</button>
-					<button
-						onClick={() => setActiveTab('requests')}
-						className={`px-4 py-2 font-medium text-sm transition-colors ${
-							activeTab === 'requests'
-								? 'border-b-2 border-blue-600 text-blue-600'
-								: 'text-slate-600 hover:text-slate-800'
-						}`}
-					>
-						Blood Requests
-						{bloodRequests.length > 0 && (
-							<span className="ml-2 px-2 py-0.5 text-xs bg-red-100 text-red-700 rounded-full">
-								{bloodRequests.length}
-							</span>
-						)}
-					</button>
-					{existingDonorId && (
-						<button
-							onClick={() => setActiveTab('chatRequests')}
-							className={`px-4 py-2 font-medium text-sm transition-colors relative ${
-								activeTab === 'chatRequests'
-									? 'border-b-2 border-blue-600 text-blue-600'
-									: 'text-slate-600 hover:text-slate-800'
-							}`}
-						>
-							Chat Requests
-							{donorChatRequests.length > 0 && (
-								<span className="ml-2 px-2 py-0.5 text-xs bg-blue-100 text-blue-700 rounded-full">
-									{donorChatRequests.length}
-								</span>
+		<div className="min-h-screen bg-secondary py-8">
+			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+				{/* Header */}
+				<div className="mb-8">
+					<div className="flex items-center gap-3 mb-4">
+						<div className="text-4xl">🩸</div>
+						<div>
+							<h1 className="text-4xl font-display font-bold text-slate-800 mb-2">
+								{isEditing ? 'Update Donor Details' : 'Donor Board'}
+							</h1>
+							<p className="text-slate-600 text-lg">Connect with blood donors 💚</p>
+						</div>
+					</div>
+					
+					{/* Tabs for Navigation */}
+					<div className="card p-0 mb-6">
+						<div className="flex space-x-2 p-2 bg-secondary rounded-2xl">
+							<button
+								onClick={() => setActiveTab('donors')}
+								className={`px-6 py-3 font-medium text-sm rounded-xl transition-all duration-200 ${
+									activeTab === 'donors'
+										? 'bg-primary text-white shadow-soft'
+										: 'text-slate-600 hover:text-primary hover:bg-primary-50'
+								}`}
+							>
+								🩸 Donor Registration
+							</button>
+							<button
+								onClick={() => setActiveTab('requests')}
+								className={`px-6 py-3 font-medium text-sm rounded-xl transition-all duration-200 relative ${
+									activeTab === 'requests'
+										? 'bg-primary text-white shadow-soft'
+										: 'text-slate-600 hover:text-primary hover:bg-primary-50'
+								}`}
+							>
+								📋 Blood Requests
+								{bloodRequests.length > 0 && (
+									<span className="ml-2 px-2 py-0.5 text-xs bg-white text-primary rounded-full font-bold">
+										{bloodRequests.length}
+									</span>
+								)}
+							</button>
+							{existingDonorId && (
+								<button
+									onClick={() => setActiveTab('chatRequests')}
+									className={`px-6 py-3 font-medium text-sm rounded-xl transition-all duration-200 relative ${
+										activeTab === 'chatRequests'
+											? 'bg-primary text-white shadow-soft'
+											: 'text-slate-600 hover:text-primary hover:bg-primary-50'
+									}`}
+								>
+									💬 Chat Requests
+									{donorChatRequests.length > 0 && (
+										<span className="ml-2 px-2 py-0.5 text-xs bg-white text-primary rounded-full font-bold">
+											{donorChatRequests.length}
+										</span>
+									)}
+								</button>
 							)}
-						</button>
-					)}
+						</div>
+					</div>
 				</div>
-			</div>
 			{/* Donor Registration Form - Show only when 'donors' tab is active */}
 			{activeTab === 'donors' && (
 				<>
 					{isEditing && (
-						<div className="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded mb-4">
-							You already have a donor registration. You can update your details below.
+						<div className="card mb-6 bg-primary-50 border-2 border-primary-200">
+							<div className="flex items-center gap-3">
+								<span className="text-2xl">✅</span>
+								<p className="text-primary-700 font-medium">You already have a donor registration. You can update your details below.</p>
+							</div>
 						</div>
 					)}
 
-					<form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-md p-6 space-y-6">
-				{error && (
-					<div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">{error}</div>
-				)}
+					<form onSubmit={handleSubmit} className="card space-y-6">
+						{error && (
+							<div className="bg-red-50 border-2 border-red-200 text-red-700 px-5 py-4 rounded-2xl">
+								<div className="flex items-center gap-2">
+									<span className="text-xl">❌</span>
+									<span className="font-medium">{error}</span>
+								</div>
+							</div>
+						)}
 
 				{/* Basic info */}
 				<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 					<div>
-						<label className="block text-sm font-medium text-slate-700 mb-2">Name</label>
-						<input name="username" value={formData.username} onChange={handleChange} required className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+						<label className="block text-sm font-semibold text-slate-700 mb-2">👤 Name</label>
+						<input name="username" value={formData.username} onChange={handleChange} required className="input-field" />
 					</div>
 					<div>
-						<label className="block text-sm font-medium text-slate-700 mb-2">Age</label>
-						<input type="number" name="age" value={formData.age} onChange={handleChange} min="18" max="65" required className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+						<label className="block text-sm font-semibold text-slate-700 mb-2">🎂 Age</label>
+						<input type="number" name="age" value={formData.age} onChange={handleChange} min="18" max="65" required className="input-field" />
 					</div>
 					<div>
-						<label className="block text-sm font-medium text-slate-700 mb-2">Blood Group</label>
-						<select name="bloodGroup" value={formData.bloodGroup} onChange={handleChange} required className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+						<label className="block text-sm font-semibold text-slate-700 mb-2">🩸 Blood Group</label>
+						<select name="bloodGroup" value={formData.bloodGroup} onChange={handleChange} required className="input-field">
 							<option value="">Select</option>
 							<option value="A+">A+</option>
 							<option value="A-">A-</option>
@@ -988,99 +1011,123 @@ export default function DonorBoard() {
 					<label htmlFor="consent" className="text-sm text-slate-700">I confirm that the above information is true and I consent to donate blood.</label>
 				</div>
 
-				<div className="pt-2">
-					<button type="submit" disabled={submitting} className="w-full md:w-auto bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed">
-						{submitting ? (isEditing ? 'Updating...' : 'Submitting...') : (isEditing ? 'Update Donor Details' : 'Submit Donor Details')}
+				<div className="pt-4">
+					<button type="submit" disabled={submitting} className="btn-primary w-full md:w-auto py-3.5 text-base disabled:opacity-50 disabled:cursor-not-allowed">
+						{submitting ? (isEditing ? '⏳ Updating...' : '⏳ Submitting...') : (isEditing ? '✅ Update Donor Details' : '🩸 Submit Donor Details')}
 					</button>
 				</div>
 			</form>
 
-			{/* Donors table */}
-			<div className="mt-8 bg-white rounded-lg shadow-md p-6 overflow-x-auto">
-					<div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
-						<h2 className="text-xl font-semibold text-slate-800">All Donors</h2>
-					<div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-						{/* Blood Group Filter */}
-						<div className="flex items-center gap-2">
-							<label htmlFor="bloodGroupFilter" className="text-sm font-medium text-slate-700 whitespace-nowrap">
-								Filter by Blood Group:
-							</label>
-							<select
-								id="bloodGroupFilter"
-								value={bloodGroupFilter}
-								onChange={(e) => setBloodGroupFilter(e.target.value)}
-								className="px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
-							>
-								<option value="">All Blood Groups</option>
-								{availableBloodGroups.map(group => (
-									<option key={group} value={group}>{group}</option>
-								))}
-							</select>
-							{bloodGroupFilter && (
-								<button
-									onClick={() => setBloodGroupFilter('')}
-									className="px-2 py-1 text-xs bg-slate-200 text-slate-700 rounded hover:bg-slate-300 transition-colors"
-								>
-									Clear
-								</button>
-							)}
+			{/* Donors Grid */}
+			<div className="mt-8">
+				<div className="card mb-6">
+					<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+						<div className="flex items-center gap-3">
+							<div className="text-2xl">👥</div>
+							<h2 className="text-2xl font-display font-bold text-slate-800">All Donors</h2>
 						</div>
-						{/* Request Donor Button */}
-						<button
-							onClick={() => setIsRequestModalOpen(true)}
-							className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium text-sm whitespace-nowrap"
-						>
-							Request Donor
-						</button>
+						<div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+							{/* Blood Group Filter */}
+							<div className="flex items-center gap-2">
+								<label htmlFor="bloodGroupFilter" className="text-sm font-semibold text-slate-700 whitespace-nowrap">
+									🩸 Filter:
+								</label>
+								<select
+									id="bloodGroupFilter"
+									value={bloodGroupFilter}
+									onChange={(e) => setBloodGroupFilter(e.target.value)}
+									className="input-field py-2 text-sm"
+								>
+									<option value="">All Blood Groups</option>
+									{availableBloodGroups.map(group => (
+										<option key={group} value={group}>{group}</option>
+									))}
+								</select>
+								{bloodGroupFilter && (
+									<button
+										onClick={() => setBloodGroupFilter('')}
+										className="btn-secondary px-3 py-2 text-sm"
+									>
+										Clear
+									</button>
+								)}
+							</div>
+							{/* Request Donor Button */}
+							<button
+								onClick={() => setIsRequestModalOpen(true)}
+								className="btn-primary px-6 py-2 text-sm whitespace-nowrap"
+							>
+								🆘 Request Donor
+							</button>
+						</div>
 					</div>
 				</div>
 
 				{/* Results count */}
 				{bloodGroupFilter && (
-					<div className="mb-4 text-sm text-slate-600">
-						Showing {filteredDonors.length} donor{filteredDonors.length !== 1 ? 's' : ''} with blood group {bloodGroupFilter}
+					<div className="mb-6 card bg-primary-50 border-2 border-primary-200">
+						<p className="text-sm font-medium text-primary-700">
+							📊 Showing {filteredDonors.length} donor{filteredDonors.length !== 1 ? 's' : ''} with blood group <strong>{bloodGroupFilter}</strong>
+						</p>
 					</div>
 				)}
 
-				<table className="min-w-full">
-					<thead className="bg-slate-50">
-						<tr>
-							<th className="text-left px-3 py-2 text-sm font-medium text-slate-700">Name</th>
-							<th className="text-left px-3 py-2 text-sm font-medium text-slate-700">Blood Group</th>
-							<th className="text-left px-3 py-2 text-sm font-medium text-slate-700">Age</th>
-							<th className="text-left px-3 py-2 text-sm font-medium text-slate-700">Last Donation</th>
-							<th className="text-left px-3 py-2 text-sm font-medium text-slate-700">Eligibility</th>
-							<th className="text-left px-3 py-2 text-sm font-medium text-slate-700">Address</th>
-						</tr>
-					</thead>
-					<tbody>
-						{filteredDonors.length === 0 && (
-							<tr>
-								<td colSpan="6" className="text-center text-slate-500 px-3 py-6">
-									{bloodGroupFilter ? `No donors found with blood group ${bloodGroupFilter}` : 'No donors yet'}
-								</td>
-							</tr>
-						)}
+				{/* Donor Cards Grid */}
+				{filteredDonors.length === 0 ? (
+					<div className="card text-center py-12">
+						<div className="text-6xl mb-4">🩸</div>
+						<p className="text-xl font-medium text-slate-600 mb-2">
+							{bloodGroupFilter ? `No donors found with blood group ${bloodGroupFilter}` : 'No donors yet'}
+						</p>
+						<p className="text-slate-500">Be the first to register as a donor!</p>
+					</div>
+				) : (
+					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 						{filteredDonors.map((d) => (
-							<tr key={d.id} className="border-b last:border-b-0 hover:bg-slate-50">
-								<td className="px-3 py-2 text-slate-800">{d.username || 'Anonymous'}</td>
-								<td className="px-3 py-2 font-semibold text-red-600">{d.bloodGroup || '-'}</td>
-								<td className="px-3 py-2">{d.age ?? '-'}</td>
-								<td className="px-3 py-2">{d.lastDonationDate || '-'}</td>
-								<td className="px-3 py-2 text-sm">
-									<span className={`inline-block px-2 py-1 rounded ${
-										d.eligibilityNote?.startsWith('Review') 
-											? 'bg-yellow-100 text-yellow-700' 
-											: 'bg-green-100 text-green-700'
-									}`}>
-										{d.eligibilityNote || '—'}
-									</span>
-								</td>
-								<td className="px-3 py-2 text-sm text-slate-600">{d.address || '-'}</td>
-							</tr>
+							<div key={d.id} className="card hover:scale-[1.02] transition-all duration-300">
+								<div className="flex items-start justify-between mb-4">
+									<div className="flex items-center gap-3">
+										<div className="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center shadow-soft">
+											<span className="text-primary font-bold text-lg">
+												{(d.username || 'A').charAt(0).toUpperCase()}
+											</span>
+										</div>
+										<div>
+											<h3 className="font-semibold text-lg text-slate-800">{d.username || 'Anonymous'}</h3>
+											<p className="text-sm text-slate-500">Age: {d.age ?? '—'}</p>
+										</div>
+									</div>
+									<div className="bg-red-50 border-2 border-red-200 px-4 py-2 rounded-xl">
+										<span className="font-bold text-red-600 text-lg">{d.bloodGroup || '—'}</span>
+									</div>
+								</div>
+								
+								<div className="space-y-3 mb-4">
+									<div className="flex items-start gap-2">
+										<span className="text-lg">📍</span>
+										<p className="text-sm text-slate-600 flex-1">{d.address || 'Address not provided'}</p>
+									</div>
+									{d.lastDonationDate && (
+										<div className="flex items-center gap-2">
+											<span className="text-lg">🕐</span>
+											<p className="text-sm text-slate-600">Last Donation: {d.lastDonationDate}</p>
+										</div>
+									)}
+									<div className="flex items-center gap-2">
+										<span className="text-lg">✅</span>
+										<span className={`text-xs px-3 py-1 rounded-full font-medium ${
+											d.eligibilityNote?.startsWith('Review') 
+												? 'bg-yellow-100 text-yellow-700' 
+												: 'bg-primary-100 text-primary-700'
+										}`}>
+											{d.eligibilityNote || 'Eligible'}
+										</span>
+									</div>
+								</div>
+							</div>
 						))}
-					</tbody>
-				</table>
+					</div>
+				)}
 			</div>
 			</>
 			)}
@@ -1591,6 +1638,7 @@ export default function DonorBoard() {
 					</div>
 				</div>
 			)}
+			</div>
 		</div>
 	);
 }
