@@ -30,8 +30,15 @@ service cloud.firestore {
                      (resource.data.userId == null || request.auth.uid == resource.data.userId);
     }
     
-    // Donors collection - anyone authenticated can read, users can create their own donor entries
+    // Donors collection - anyone authenticated can read, users can create/update their own donor entries
     match /donors/{donorId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      allow update: if request.auth != null && request.auth.uid == resource.data.userId;
+    }
+    
+    // Disease Posts collection - anyone authenticated can read, users can create their own disease posts
+    match /diseasePosts/{diseasePostId} {
       allow read: if request.auth != null;
       allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
     }

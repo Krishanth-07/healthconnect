@@ -35,7 +35,7 @@ export default function Navbar() {
 								<NavLink to="/" end className={({ isActive }) => `px-3 py-1 rounded ${isActive ? 'text-white bg-blue-600' : 'text-slate-700 hover:text-blue-600'}`}>Feed</NavLink>
 								<NavLink to="/donors" className={({ isActive }) => `px-3 py-1 rounded ${isActive ? 'text-white bg-blue-600' : 'text-slate-700 hover:text-blue-600'}`}>Donor Board</NavLink>
 								<NavLink to="/chatbot" className={({ isActive }) => `px-3 py-1 rounded ${isActive ? 'text-white bg-blue-600' : 'text-slate-700 hover:text-blue-600'}`}>Chatbot</NavLink>
-								<NavLink to="/map" className={({ isActive }) => `px-3 py-1 rounded ${isActive ? 'text-white bg-blue-600' : 'text-slate-700 hover:text-blue-600'}`}>Map View</NavLink>
+								<NavLink to="/heatmap" className={({ isActive }) => `px-3 py-1 rounded ${isActive ? 'text-white bg-blue-600' : 'text-slate-700 hover:text-blue-600'}`}>Disease Heatmap</NavLink>
 							</>
 						)}
 						{currentUser ? (

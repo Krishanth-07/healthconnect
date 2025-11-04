@@ -4,7 +4,7 @@ import Navbar from './components/Navbar';
 import Feed from './pages/Feed';
 import DonorBoard from './pages/DonorBoard';
 import Chatbot from './pages/Chatbot';
-import MapView from './pages/MapView';
+import DiseaseHeatmap from './pages/DiseaseHeatmap';
 import Auth from './pages/Auth';
 import UserProfile from './pages/UserProfile';
 import React, { useEffect, useState } from 'react';
@@ -69,12 +69,12 @@ function App() {
     <BrowserRouter>
       <div className="min-h-screen bg-slate-50">
         {currentUser && <Navbar />}
-        <main className="max-w-6xl mx-auto px-4 py-6">
+        <main className="max-w-7xl mx-auto px-4 py-6">
           <Routes>
             <Route path="/" element={currentUser ? <Feed /> : <Auth />} />
             <Route path="/donors" element={currentUser ? <DonorBoard /> : <Auth />} />
             <Route path="/chatbot" element={currentUser ? <Chatbot /> : <Auth />} />
-            <Route path="/map" element={currentUser ? <MapView /> : <Auth />} />
+            <Route path="/heatmap" element={currentUser ? <DiseaseHeatmap /> : <Auth />} />
             <Route path="/profile" element={currentUser ? <UserProfile /> : <Auth />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="*" element={currentUser ? <Feed /> : <Auth />} />

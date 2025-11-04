@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { initializeFirestore, getFirestore } from 'firebase/firestore';
+import { getStorage } from 'firebase/storage';
 
 const firebaseConfig = {
   apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
@@ -27,6 +28,7 @@ if (!firebaseConfig.apiKey || !firebaseConfig.authDomain || !firebaseConfig.proj
 let app;
 let db;
 let auth;
+let storage;
 
 try {
   // Check if required config is present before initializing
@@ -52,11 +54,20 @@ try {
     }
     
     auth = getAuth(app);
+    
+    // Initialize Storage
+    try {
+      storage = getStorage(app);
+    } catch (storageError) {
+      console.error('Storage initialization error:', storageError);
+      storage = null;
+    }
   } else {
     console.warn('Firebase config incomplete - Firebase features will be disabled');
     app = null;
     db = null;
     auth = null;
+    storage = null;
   }
 } catch (error) {
   console.error('Firebase initialization error:', error);
@@ -64,7 +75,8 @@ try {
   app = null;
   db = null;
   auth = null;
+  storage = null;
 }
 
-export { db, auth };
+export { db, auth, storage };
 

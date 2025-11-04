@@ -3,6 +3,7 @@ import { db, auth } from '../firebase';
 import { collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, deleteDoc, getDoc } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
 import { useNavigate } from 'react-router-dom';
+import DiseasePostForm from '../components/DiseasePostForm';
 
 export default function Feed() {
 	const [posts, setPosts] = useState([]);
@@ -10,6 +11,7 @@ export default function Feed() {
 	const [tag, setTag] = useState('');
 	const [username, setUsername] = useState('');
 	const [currentUser, setCurrentUser] = useState(null);
+	const [isDiseaseFormOpen, setIsDiseaseFormOpen] = useState(false);
 	const navigate = useNavigate();
 
 	useEffect(() => {
@@ -151,7 +153,18 @@ export default function Feed() {
 
 	return (
 		<div className="p-6 max-w-3xl mx-auto">
-			<h1 className="text-3xl font-bold mb-6 text-slate-800">Feed</h1>
+			<div className="flex justify-between items-center mb-6">
+				<h1 className="text-3xl font-bold text-slate-800">Feed</h1>
+				<button
+					onClick={() => setIsDiseaseFormOpen(true)}
+					className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium"
+				>
+					Report Disease
+				</button>
+			</div>
+			
+			{/* Disease Post Form Modal */}
+			<DiseasePostForm isOpen={isDiseaseFormOpen} onClose={() => setIsDiseaseFormOpen(false)} />
 			
 			{/* Post Creation Form */}
 			<div className="bg-white rounded-lg shadow-md p-6 mb-6">
